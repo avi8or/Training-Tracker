@@ -171,7 +171,6 @@ export function SvgBlock({ template, x, y, scale = 1 }: SvgBlockProps) {
   const mainH = BLOCK.height * s
   const checkboxAreaH = BLOCK.checkboxAreaHeight * s
   const bottomFieldH = BLOCK.bottomFieldHeight * s
-  const totalH = mainH + checkboxAreaH + bottomFieldH
 
   const abbrFontSize = FONT.abbreviation * s
   const checkboxFontSize = FONT.checkbox * s

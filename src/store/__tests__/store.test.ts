@@ -1,9 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
   getBlocks, saveBlock, deleteBlock,
-  getCurriculums, saveCurriculum, deleteCurriculum,
+  getCurriculums, saveCurriculum,
   getPilots, savePilot, deletePilot,
-  getTrackers, saveTracker, deleteTracker,
   exportAll, importAll,
 } from '../store'
 import type { BlockTemplate, Pilot, Curriculum } from '../../types'
