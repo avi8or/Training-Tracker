@@ -1,15 +1,31 @@
 import { AppShell } from './components/layout/AppShell'
+import { BlockEditorPage } from './pages/BlockEditorPage'
+import { DataPage } from './pages/DataPage'
+import { PilotRosterPage } from './pages/PilotRosterPage'
 import './App.css'
 
-function App() {
-  return (
-    <AppShell>
-      {(page) => (
+function renderPage(page: string) {
+  switch (page) {
+    case 'blocks':
+      return <BlockEditorPage />
+    case 'pilots':
+      return <PilotRosterPage />
+    case 'data':
+      return <DataPage />
+    default:
+      return (
         <div>
           <h2>{page}</h2>
           <p>Coming soon...</p>
         </div>
-      )}
+      )
+  }
+}
+
+function App() {
+  return (
+    <AppShell>
+      {(page) => renderPage(page)}
     </AppShell>
   )
 }
