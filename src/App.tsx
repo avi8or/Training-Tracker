@@ -2,6 +2,7 @@ import { AppShell } from './components/layout/AppShell'
 import { BlockEditorPage } from './pages/BlockEditorPage'
 import { CurriculumBuilderPage } from './pages/CurriculumBuilderPage'
 import { DataPage } from './pages/DataPage'
+import { GenerateTrackerPage } from './pages/GenerateTrackerPage'
 import { PilotRosterPage } from './pages/PilotRosterPage'
 import './App.css'
 
@@ -13,6 +14,8 @@ function renderPage(page: string) {
       return <CurriculumBuilderPage />
     case 'pilots':
       return <PilotRosterPage />
+    case 'generate':
+      return <GenerateTrackerPage />
     case 'data':
       return <DataPage />
     default:
