@@ -1,5 +1,6 @@
 import { AppShell } from './components/layout/AppShell'
 import { BlockEditorPage } from './pages/BlockEditorPage'
+import { CurriculumBuilderPage } from './pages/CurriculumBuilderPage'
 import { DataPage } from './pages/DataPage'
 import { PilotRosterPage } from './pages/PilotRosterPage'
 import './App.css'
@@ -8,6 +9,8 @@ function renderPage(page: string) {
   switch (page) {
     case 'blocks':
       return <BlockEditorPage />
+    case 'curriculums':
+      return <CurriculumBuilderPage />
     case 'pilots':
       return <PilotRosterPage />
     case 'data':
