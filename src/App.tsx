@@ -4,6 +4,7 @@ import { CurriculumBuilderPage } from './pages/CurriculumBuilderPage'
 import { DataPage } from './pages/DataPage'
 import { GenerateTrackerPage } from './pages/GenerateTrackerPage'
 import { PilotRosterPage } from './pages/PilotRosterPage'
+import { TrackerViewPage } from './pages/TrackerViewPage'
 import './App.css'
 
 function renderPage(page: string) {
@@ -16,6 +17,8 @@ function renderPage(page: string) {
       return <PilotRosterPage />
     case 'generate':
       return <GenerateTrackerPage />
+    case 'trackers':
+      return <TrackerViewPage />
     case 'data':
       return <DataPage />
     default:
