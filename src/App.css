@@ -64,6 +64,11 @@ body {
   overflow-y: auto;
 }
 
+/* Collapsible sections */
+.collapsible-header:hover {
+  color: #1e293b;
+}
+
 /* Page layout */
 .page-header {
   display: flex;

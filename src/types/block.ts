@@ -25,6 +25,7 @@ export interface BlockTemplate {
   name: string
   abbreviation: string
   borderStyle: BorderStyle
+  borderWidth: number
   cornerFields: CornerField[]
   checkboxes: string[]
   bottomField: BottomField

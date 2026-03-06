@@ -8,6 +8,7 @@ const template: BlockTemplate = {
   name: 'Test',
   abbreviation: 'IQ',
   borderStyle: 'solid',
+  borderWidth: 1,
   cornerFields: [
     { position: 'top-left', label: 'ST', fieldStyle: 'box', labelSize: 0.7, labelPosition: 'above', padding: 2, margin: 2, fieldWidth: 12, fieldHeight: 6 },
     { position: 'top-right', label: 'FT', fieldStyle: 'underline', labelSize: 0.7, labelPosition: 'above', padding: 2, margin: 2, fieldWidth: 12, fieldHeight: 6 },

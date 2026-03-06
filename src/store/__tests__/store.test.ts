@@ -16,6 +16,7 @@ const block: BlockTemplate = {
   name: 'Test Block',
   abbreviation: 'TB',
   borderStyle: 'solid',
+  borderWidth: 1,
   cornerFields: [
     { position: 'top-left', label: 'ST', fieldStyle: 'underline', labelSize: 1, labelPosition: 'above', padding: 2, margin: 2, fieldWidth: 10, fieldHeight: 5 },
   ],

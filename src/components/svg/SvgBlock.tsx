@@ -14,9 +14,8 @@ function renderBorder(
   w: number,
   h: number,
   style: BlockTemplate['borderStyle'],
+  strokeWidth: number,
 ) {
-  const bw = BLOCK.borderWidth
-
   switch (style) {
     case 'dashed':
       return (
@@ -27,20 +26,8 @@ function renderBorder(
           height={h}
           fill="none"
           stroke="black"
-          strokeWidth={bw.dashed}
+          strokeWidth={strokeWidth}
           strokeDasharray="4 2"
-        />
-      )
-    case 'bold':
-      return (
-        <rect
-          x={x}
-          y={y}
-          width={w}
-          height={h}
-          fill="none"
-          stroke="black"
-          strokeWidth={bw.bold}
         />
       )
     case 'double': {
@@ -54,7 +41,7 @@ function renderBorder(
             height={h}
             fill="none"
             stroke="black"
-            strokeWidth={bw.double}
+            strokeWidth={strokeWidth}
           />
           <rect
             x={x + gap}
@@ -63,11 +50,12 @@ function renderBorder(
             height={h - gap * 2}
             fill="none"
             stroke="black"
-            strokeWidth={bw.double}
+            strokeWidth={strokeWidth}
           />
         </>
       )
     }
+    case 'bold':
     case 'solid':
     default:
       return (
@@ -78,7 +66,7 @@ function renderBorder(
           height={h}
           fill="none"
           stroke="black"
-          strokeWidth={bw.solid}
+          strokeWidth={strokeWidth}
         />
       )
   }
@@ -179,7 +167,7 @@ export function SvgBlock({ template, x, y, scale = 1 }: SvgBlockProps) {
   return (
     <g>
       {/* Main block border */}
-      {renderBorder(x, y, w, mainH, template.borderStyle)}
+      {renderBorder(x, y, w, mainH, template.borderStyle, template.borderWidth ?? 1)}
 
       {/* Center abbreviation */}
       <text
