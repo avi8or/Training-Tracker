@@ -1,0 +1,31 @@
+export type CornerPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+export type FieldStyle = 'underline' | 'box'
+export type LabelPosition = 'above' | 'below' | 'inside'
+export type BorderStyle = 'solid' | 'dashed' | 'bold' | 'double'
+
+export interface CornerField {
+  position: CornerPosition
+  label: string
+  fieldStyle: FieldStyle
+  labelSize: number
+  labelPosition: LabelPosition
+  padding: number
+  margin: number
+  fieldWidth: number
+  fieldHeight: number
+}
+
+export interface BottomField {
+  label: string
+  fieldStyle: FieldStyle
+}
+
+export interface BlockTemplate {
+  id: string
+  name: string
+  abbreviation: string
+  borderStyle: BorderStyle
+  cornerFields: CornerField[]
+  checkboxes: string[]
+  bottomField: BottomField
+}
