@@ -108,6 +108,41 @@ describe('parseScheduleRows', () => {
     ])
   })
 
+  it('uses latest curriculum type when it changes across months', () => {
+    const rows: (string | undefined)[][] = [
+      ['FEB', '', '', '', '', '', '', 'Monday'],
+      ['', '', 'Pilot', 'Airframe', 'Instructor', 'CKA', '', '1-Feb'],
+      ['', 'Initial', 'Steve P', 'PC-12', '', '', '', ''],
+      ['', '', '', '', '', '', '', ''],
+      ['MARCH', '', '', '', '', '', '', 'Monday'],
+      ['', '', 'Pilot', 'Airframe', 'Instructor', 'CKA', '', '1-Mar'],
+      ['', 'Transition', 'Steve P', 'PC-12', '', '', '', 'FLT 1'],
+    ]
+
+    const pilots = parseScheduleRows(rows)
+    expect(pilots).toHaveLength(1)
+    expect(pilots[0].curriculumType).toBe('Transition')
+  })
+
+  it('creates separate entries for same pilot with different airframes', () => {
+    const rows: (string | undefined)[][] = [
+      ['MARCH', '', '', '', '', '', '', 'Monday'],
+      ['', '', 'Pilot', 'Airframe', 'Instructor', 'CKA', '', '1-Mar'],
+      ['', 'Recurrent', 'Jamie Hiem', 'PC-12', 'Yes', '', '', 'PC12 IP'],
+      ['', '', '', '', '', '', '', ''],
+      ['MAY', '', '', '', '', '', '', 'Monday'],
+      ['', '', 'Pilot', 'Airframe', 'Instructor', 'CKA', '', '1-May'],
+      ['', '', 'Jamie Hiem', 'BE350', '', '', '', 'Rec 1'],
+    ]
+
+    const pilots = parseScheduleRows(rows)
+    expect(pilots).toHaveLength(2)
+    expect(pilots[0].airframe).toBe('PC-12')
+    expect(pilots[0].events).toEqual([{ category: 'flight', label: 'PC12 IP' }])
+    expect(pilots[1].airframe).toBe('BE350')
+    expect(pilots[1].events).toEqual([{ category: 'flight', label: 'Rec 1' }])
+  })
+
   it('skips aircraft rows', () => {
     const rows: (string | undefined)[][] = [
       ['MARCH', '', '', '', '', '', '', 'Monday'],

@@ -83,13 +83,15 @@ export function parseScheduleRows(rows: (string | undefined)[][]): RawPilotData[
     const instructor = (row[4] ?? '').trim().toLowerCase() === 'yes'
     const cka = (row[5] ?? '').trim().toLowerCase() === 'yes'
 
-    const key = name.toLowerCase()
+    // Merge by name + airframe so pilots training on multiple airframes get separate rows
+    const key = `${name.toLowerCase()}|||${airframe.toLowerCase()}`
     let pilot = pilotMap.get(key)
     if (!pilot) {
       pilot = { name, airframe, curriculumType, instructor, cka, events: [] }
       pilotMap.set(key, pilot)
     }
-    if (curriculumType && !pilot.curriculumType) {
+    // Always update to latest non-empty type (later months have more accurate labels)
+    if (curriculumType) {
       pilot.curriculumType = curriculumType
     }
 
@@ -103,7 +105,8 @@ export function parseScheduleRows(rows: (string | undefined)[][]): RawPilotData[
     }
   }
 
-  return Array.from(pilotMap.values())
+  // Filter out entries with no flight events (noise rows)
+  return Array.from(pilotMap.values()).filter((p) => p.events.length > 0)
 }
 
 // ---------- Types for export data ----------
@@ -279,10 +282,12 @@ export function buildImportData(pilots: RawPilotData[], trackerName: string): Ex
   const templateMap = new Map<string, BlockTemplate>()
 
   const curriculums: Curriculum[] = []
+  // Map group key -> curriculum for reliable lookup
+  const curriculumByKey = new Map<string, Curriculum>()
 
-  for (const [, groupPilots] of groups) {
+  for (const [groupKey, groupPilots] of groups) {
     const representative = groupPilots[0]
-    const currName = `${representative.airframe} ${representative.curriculumType}`
+    const currName = `${representative.airframe} ${representative.curriculumType}`.trim()
 
     // Count events per category from the representative pilot
     const categoryEvents = new Map<EventCategory, number>()
@@ -322,11 +327,13 @@ export function buildImportData(pilots: RawPilotData[], trackerName: string): Ex
       sections.push({ label: sec.label, blockIds })
     }
 
-    curriculums.push({
+    const curriculum: Curriculum = {
       id: uuid(),
       name: currName,
       sections,
-    })
+    }
+    curriculums.push(curriculum)
+    curriculumByKey.set(groupKey, curriculum)
   }
 
   // Build pilot entities
@@ -339,11 +346,7 @@ export function buildImportData(pilots: RawPilotData[], trackerName: string): Ex
   // Build tracker rows
   const rows: TrackerRow[] = pilots.map((p, idx) => {
     const key = `${p.curriculumType}||${p.airframe}`
-    const curriculum = curriculums.find((c) => {
-      const groupPilots = groups.get(key)!
-      const rep = groupPilots[0]
-      return c.name === `${rep.airframe} ${rep.curriculumType}`
-    })!
+    const curriculum = curriculumByKey.get(key)!
 
     // Collect all block template IDs from the curriculum sections
     const allBlockIds = curriculum.sections.flatMap((s) => s.blockIds)
