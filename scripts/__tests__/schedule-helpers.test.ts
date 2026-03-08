@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { classifyEvent, parseScheduleRows } from '../schedule-helpers'
+import { classifyEvent, parseScheduleRows, buildImportData } from '../schedule-helpers'
+import type { RawPilotData } from '../schedule-helpers'
 
 describe('classifyEvent', () => {
   // Flight training
@@ -120,5 +121,124 @@ describe('parseScheduleRows', () => {
     const pilots = parseScheduleRows(rows)
     expect(pilots).toHaveLength(1)
     expect(pilots[0].name).toBe('John Doe')
+  })
+})
+
+describe('buildImportData', () => {
+  const pilots: RawPilotData[] = [
+    {
+      name: 'Alice',
+      airframe: 'PC-12',
+      curriculumType: 'Initial',
+      instructor: false,
+      cka: false,
+      events: [
+        { category: 'flight', label: 'FLT 1' },
+        { category: 'flight', label: '135 Initial' },
+        { category: 'checkride', label: 'Check Rides' },
+        { category: 'flt-plus', label: 'Time Build' },
+        { category: 'fire', label: 'Fire 1' },
+        { category: 'fire', label: 'Fire 2' },
+        { category: 'cka', label: 'Card USFS' },
+      ],
+    },
+    {
+      name: 'Bob',
+      airframe: 'PC-12',
+      curriculumType: 'Initial',
+      instructor: false,
+      cka: false,
+      events: [
+        { category: 'flight', label: 'FLT 1' },
+        { category: 'flight', label: '135 Initial' },
+        { category: 'checkride', label: 'Check Rides' },
+        { category: 'flt-plus', label: 'Time Build' },
+        { category: 'fire', label: 'Fire 1' },
+        { category: 'fire', label: 'Fire 2' },
+        { category: 'cka', label: 'Card USFS' },
+      ],
+    },
+  ]
+
+  it('creates correct number of block templates', () => {
+    const data = buildImportData(pilots, 'Test Tracker')
+    // I-1, I-2 (flight), CK (checkride), FLT+ (flt-plus), FIRE-1, FIRE-2 (fire), CKA (cka)
+    expect(data.blocks.length).toBe(7)
+  })
+
+  it('labels flight training blocks with I- prefix for Initial', () => {
+    const data = buildImportData(pilots, 'Test Tracker')
+    const fltBlocks = data.blocks.filter((b) => b.abbreviation.startsWith('I-'))
+    expect(fltBlocks.map((b) => b.abbreviation)).toEqual(['I-1', 'I-2'])
+  })
+
+  it('creates one curriculum for the group', () => {
+    const data = buildImportData(pilots, 'Test Tracker')
+    expect(data.curriculums).toHaveLength(1)
+    expect(data.curriculums[0].name).toBe('PC-12 Initial')
+    expect(data.curriculums[0].sections).toHaveLength(5)
+  })
+
+  it('creates correct section block counts', () => {
+    const data = buildImportData(pilots, 'Test Tracker')
+    const sections = data.curriculums[0].sections
+    expect(sections[0].label).toBe('Flight Training')
+    expect(sections[0].blockIds).toHaveLength(2)
+    expect(sections[1].label).toBe('Checkride')
+    expect(sections[1].blockIds).toHaveLength(1)
+    expect(sections[2].label).toBe('FLT+')
+    expect(sections[2].blockIds).toHaveLength(1)
+    expect(sections[3].label).toBe('Fire Training')
+    expect(sections[3].blockIds).toHaveLength(2)
+    expect(sections[4].label).toBe('Agency Checkride')
+    expect(sections[4].blockIds).toHaveLength(1)
+  })
+
+  it('creates pilots', () => {
+    const data = buildImportData(pilots, 'Test Tracker')
+    expect(data.pilots).toHaveLength(2)
+    expect(data.pilots[0].name).toBe('Alice')
+    expect(data.pilots[0].airframe).toBe('PC-12')
+  })
+
+  it('creates tracker with rows for each pilot', () => {
+    const data = buildImportData(pilots, 'Test Tracker')
+    expect(data.trackers).toHaveLength(1)
+    expect(data.trackers[0].rows).toHaveLength(2)
+    expect(data.trackers[0].rows[0].pilotName).toBe('Alice')
+  })
+
+  it('uses R- prefix for Recurrent pilots', () => {
+    const recPilots: RawPilotData[] = [{
+      name: 'Carol',
+      airframe: 'K100',
+      curriculumType: 'Recurrent',
+      instructor: false,
+      cka: false,
+      events: [
+        { category: 'flight', label: '135 REC' },
+        { category: 'flight', label: '135 REC' },
+      ],
+    }]
+    const data = buildImportData(recPilots, 'Test')
+    const fltBlocks = data.blocks.filter((b) => b.abbreviation.startsWith('R-'))
+    expect(fltBlocks.map((b) => b.abbreviation)).toEqual(['R-1', 'R-2'])
+  })
+
+  it('omits empty sections', () => {
+    const simplePilots: RawPilotData[] = [{
+      name: 'Dan',
+      airframe: 'PC-12',
+      curriculumType: 'Initial',
+      instructor: false,
+      cka: false,
+      events: [
+        { category: 'flight', label: 'FLT 1' },
+        { category: 'checkride', label: 'Check Rides' },
+      ],
+    }]
+    const data = buildImportData(simplePilots, 'Test')
+    const sections = data.curriculums[0].sections
+    expect(sections).toHaveLength(2)
   })
 })
