@@ -16,12 +16,28 @@ function DraggableBlock({ block, onClick }: { block: BlockTemplate; onClick: () 
     data: { type: 'block', blockId: block.id },
   });
 
+  const handlePointerDown = (e: React.PointerEvent) => {
+    // Track start position to distinguish clicks from drags
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const handlePointerUp = (upEvent: PointerEvent) => {
+      const dx = Math.abs(upEvent.clientX - startX);
+      const dy = Math.abs(upEvent.clientY - startY);
+      if (dx < 5 && dy < 5) {
+        onClick();
+      }
+      document.removeEventListener('pointerup', handlePointerUp);
+    };
+    document.addEventListener('pointerup', handlePointerUp);
+    // Let dnd-kit handle the pointer down for dragging
+    listeners?.onPointerDown?.(e as unknown as React.PointerEvent<Element>);
+  };
+
   return (
     <div
       ref={setNodeRef}
       className={`library-block ${isDragging ? 'dragging' : ''}`}
-      onClick={onClick}
-      {...listeners}
+      onPointerDown={handlePointerDown}
       {...attributes}
     >
       <svg width={60} height={60 * (BLOCK.height / BLOCK.width)} viewBox={`0 0 ${BLOCK.width} ${BLOCK.height}`}>
