@@ -1212,3 +1212,59 @@ button:active {
   text-align: center;
   padding: 20px 0;
 }
+
+/* === Pilots Tab === */
+.library-pilot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-pilot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid #e0e3e8;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  cursor: grab;
+  font-size: 13px;
+}
+
+.library-pilot:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.library-pilot.dragging {
+  opacity: 0.5;
+}
+
+.library-pilot-name {
+  font-weight: 500;
+  color: #333;
+}
+
+.library-pilot-airframe {
+  font-size: 11px;
+  color: #888;
+}
+
+.library-pilot-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.library-input {
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  outline: none;
+}
+
+.library-input:focus {
+  border-color: var(--accent);
+}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BlockTemplate, Pilot, Curriculum } from '../../types';
 import BlocksTab from './BlocksTab';
+import PilotsTab from './PilotsTab';
 
 type Tab = 'blocks' | 'pilots' | 'curricula';
 
@@ -19,7 +20,7 @@ interface LibraryPanelProps {
 
 export default function LibraryPanel({
   blocks, pilots, curriculums, collapsed,
-  onToggleCollapse, onClickBlock, onNewBlock, onAddPilot,
+  onToggleCollapse, onClickBlock, onNewBlock, onAddPilot, onDeletePilot,
 }: LibraryPanelProps) {
   const [tab, setTab] = useState<Tab>('blocks');
 
@@ -43,7 +44,7 @@ export default function LibraryPanel({
         {tab === 'blocks' && (
           <BlocksTab blocks={blocks} onClickBlock={onClickBlock} onNewBlock={onNewBlock} />
         )}
-        {tab === 'pilots' && <div className="library-tab-content"><p className="library-placeholder">Pilots tab — coming soon</p></div>}
+        {tab === 'pilots' && <PilotsTab pilots={pilots} onAddPilot={onAddPilot} onDeletePilot={onDeletePilot} />}
         {tab === 'curricula' && <div className="library-tab-content"><p className="library-placeholder">Curricula tab — coming soon</p></div>}
       </div>
       <div className="library-tabs">
