@@ -1,4 +1,4 @@
-import { parseShorthand } from '../shorthand';
+import { parseShorthand, parseRowShorthand } from '../shorthand';
 import { BlockTemplate } from '../../types';
 
 const mockBlocks: BlockTemplate[] = [
@@ -44,5 +44,28 @@ describe('parseShorthand', () => {
     const result = parseShorthand('I-1 | CK', mockBlocks);
     expect(result.sections[0].label).toBe('Section 1');
     expect(result.sections[1].label).toBe('Section 2');
+  });
+});
+
+describe('parseRowShorthand', () => {
+  it('parses pilot info and blocks', () => {
+    const result = parseRowShorthand('Alice, PC-12: I-1 I-2 | CK', mockBlocks);
+    expect(result.pilotName).toBe('Alice');
+    expect(result.airframe).toBe('PC-12');
+    expect(result.sections).toHaveLength(2);
+  });
+
+  it('handles name without airframe', () => {
+    const result = parseRowShorthand('Alice: I-1 I-2', mockBlocks);
+    expect(result.pilotName).toBe('Alice');
+    expect(result.airframe).toBe('');
+    expect(result.sections).toHaveLength(1);
+  });
+
+  it('falls back to block-only parsing when no colon', () => {
+    const result = parseRowShorthand('I-1 I-2 | CK', mockBlocks);
+    expect(result.pilotName).toBe('');
+    expect(result.airframe).toBe('');
+    expect(result.sections).toHaveLength(2);
   });
 });
