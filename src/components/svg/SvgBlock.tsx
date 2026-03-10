@@ -15,6 +15,7 @@ function renderBorder(
   h: number,
   style: BlockTemplate['borderStyle'],
   strokeWidth: number,
+  s: number,
 ) {
   switch (style) {
     case 'dashed':
@@ -27,11 +28,11 @@ function renderBorder(
           fill="none"
           stroke="black"
           strokeWidth={strokeWidth}
-          strokeDasharray="4 2"
+          strokeDasharray={`${4 * s} ${2 * s}`}
         />
       )
     case 'double': {
-      const gap = BLOCK.doubleBorderGap
+      const gap = BLOCK.doubleBorderGap * s
       return (
         <>
           <rect
@@ -104,6 +105,7 @@ function renderCornerField(
   const fw = field.fieldWidth * s
   const fh = field.fieldHeight * s
   const labelFontSize = FONT.cornerLabel * s * (field.labelSize ?? 1)
+  const thinStroke = 0.5 * s
 
   const labelY =
     field.labelPosition === 'below' ? cy + fh + labelFontSize + 1 * s : cy - 1 * s
@@ -133,10 +135,10 @@ function renderCornerField(
         height={fh}
         fill="none"
         stroke="black"
-        strokeWidth={0.5}
+        strokeWidth={thinStroke}
       />,
     )
-  } else {
+  } else if (field.fieldStyle === 'underline') {
     elements.push(
       <line
         key={`field-${field.position}`}
@@ -145,7 +147,7 @@ function renderCornerField(
         x2={cx + fw}
         y2={cy + fh}
         stroke="black"
-        strokeWidth={0.5}
+        strokeWidth={thinStroke}
       />,
     )
   }
@@ -157,93 +159,94 @@ export function SvgBlock({ template, x, y, scale = 1 }: SvgBlockProps) {
   const s = scale
   const w = BLOCK.width * s
   const mainH = BLOCK.height * s
-  const checkboxAreaH = BLOCK.checkboxAreaHeight * s
-  const bottomFieldH = BLOCK.bottomFieldHeight * s
+  const checkboxAreaH =
+    template.showCheckboxes && template.checkboxes.length > 0
+      ? BLOCK.checkboxAreaHeight * s
+      : 0
+  const bottomFieldH =
+    template.showBottomField && template.bottomField
+      ? BLOCK.bottomFieldHeight * s
+      : 0
 
   const abbrFontSize = FONT.abbreviation * s
   const checkboxFontSize = FONT.checkbox * s
   const bottomFieldFontSize = FONT.bottomField * s
+  const borderStroke = (template.borderWidth ?? 2) * s
+  const thinStroke = 0.5 * s
 
   return (
     <g>
       {/* Main block border */}
-      {renderBorder(x, y, w, mainH, template.borderStyle, template.borderWidth ?? 1)}
+      {renderBorder(x, y, w, mainH, template.borderStyle, borderStroke, s)}
 
       {/* Center abbreviation */}
-      <text
-        x={x + w / 2}
-        y={y + mainH / 2}
-        fontSize={abbrFontSize}
-        fontWeight="bold"
-        fontFamily="sans-serif"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fill="black"
-      >
-        {template.abbreviation}
-      </text>
-
-      {/* Corner fields */}
-      {template.cornerFields.map((cf) =>
-        renderCornerField(cf, x, y, w, mainH, s),
+      {template.showAbbreviation && (
+        <text
+          x={x + w / 2}
+          y={y + mainH / 2}
+          fontSize={abbrFontSize}
+          fontWeight="bold"
+          fontFamily="sans-serif"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill="black"
+        >
+          {template.abbreviation}
+        </text>
       )}
 
-      {/* Checkbox area border */}
-      <rect
-        x={x}
-        y={y + mainH}
-        width={w}
-        height={checkboxAreaH}
-        fill="none"
-        stroke="black"
-        strokeWidth={BLOCK.borderWidth.solid}
-      />
+      {/* Corner fields */}
+      {template.showCornerFields &&
+        template.cornerFields.map((cf) =>
+          renderCornerField(cf, x, y, w, mainH, s),
+        )}
 
-      {/* Checkboxes */}
-      {template.checkboxes.map((label, i) => {
-        const cbSize = 3 * s
-        const lineHeight = checkboxAreaH / template.checkboxes.length
-        const cbY = y + mainH + i * lineHeight + lineHeight / 2
-
-        return (
-          <g key={`cb-${i}`}>
-            <rect
-              x={x + 2 * s}
-              y={cbY - cbSize / 2}
-              width={cbSize}
-              height={cbSize}
-              fill="none"
-              stroke="black"
-              strokeWidth={0.5}
-            />
-            <text
-              x={x + 2 * s + cbSize + 2 * s}
-              y={cbY}
-              fontSize={checkboxFontSize}
-              fontFamily="sans-serif"
-              dominantBaseline="central"
-              fill="black"
-            >
-              {label}
-            </text>
-          </g>
-        )
-      })}
-
-      {/* Bottom field border */}
-      <rect
-        x={x}
-        y={y + mainH + checkboxAreaH}
-        width={w}
-        height={bottomFieldH}
-        fill="none"
-        stroke="black"
-        strokeWidth={BLOCK.borderWidth.solid}
-      />
-
-      {/* Bottom field content */}
-      {template.bottomField && (
+      {/* Checkbox area */}
+      {template.showCheckboxes && template.checkboxes.length > 0 && (
         <g>
+          {/* Checkbox area border */}
+          {renderBorder(x, y + mainH, w, checkboxAreaH, template.borderStyle, borderStroke, s)}
+
+          {/* Checkboxes */}
+          {template.checkboxes.map((label, i) => {
+            const cbSize = 3 * s
+            const lineHeight = checkboxAreaH / template.checkboxes.length
+            const cbY = y + mainH + i * lineHeight + lineHeight / 2
+
+            return (
+              <g key={`cb-${i}`}>
+                <rect
+                  x={x + 2 * s}
+                  y={cbY - cbSize / 2}
+                  width={cbSize}
+                  height={cbSize}
+                  fill="none"
+                  stroke="black"
+                  strokeWidth={thinStroke}
+                />
+                <text
+                  x={x + 2 * s + cbSize + 2 * s}
+                  y={cbY}
+                  fontSize={checkboxFontSize}
+                  fontFamily="sans-serif"
+                  dominantBaseline="central"
+                  fill="black"
+                >
+                  {label}
+                </text>
+              </g>
+            )
+          })}
+        </g>
+      )}
+
+      {/* Bottom field */}
+      {template.showBottomField && template.bottomField && (
+        <g>
+          {/* Bottom field border */}
+          {renderBorder(x, y + mainH + checkboxAreaH, w, bottomFieldH, template.borderStyle, borderStroke, s)}
+
+          {/* Bottom field content */}
           <text
             x={x + 2 * s}
             y={y + mainH + checkboxAreaH + bottomFieldH / 2}
@@ -261,9 +264,9 @@ export function SvgBlock({ template, x, y, scale = 1 }: SvgBlockProps) {
               x2={x + w - 2 * s}
               y2={y + mainH + checkboxAreaH + bottomFieldH * 0.75}
               stroke="black"
-              strokeWidth={0.5}
+              strokeWidth={thinStroke}
             />
-          ) : (
+          ) : template.bottomField.fieldStyle === 'box' ? (
             <rect
               x={x + 2 * s + template.bottomField.label.length * bottomFieldFontSize * 0.6 + 2 * s}
               y={y + mainH + checkboxAreaH + 2 * s}
@@ -271,9 +274,9 @@ export function SvgBlock({ template, x, y, scale = 1 }: SvgBlockProps) {
               height={bottomFieldH - 4 * s}
               fill="none"
               stroke="black"
-              strokeWidth={0.5}
+              strokeWidth={thinStroke}
             />
-          )}
+          ) : null}
         </g>
       )}
     </g>
