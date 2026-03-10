@@ -11,22 +11,27 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-const block: BlockTemplate = {
-  id: 'b1',
-  name: 'Test Block',
-  abbreviation: 'TB',
-  borderStyle: 'solid',
-  borderWidth: 2,
-  cornerFields: [
-    { position: 'top-left', label: 'ST', fieldStyle: 'underline', labelSize: 1, labelPosition: 'above', padding: 2, margin: 2, fieldWidth: 10, fieldHeight: 5 },
-  ],
-  checkboxes: ['Ground Complete'],
-  bottomField: { label: 'Instructor', fieldStyle: 'underline' },
-  showCornerFields: true,
-  showCheckboxes: true,
-  showBottomField: true,
-  showAbbreviation: true,
+function makeTestBlock(overrides: Partial<BlockTemplate> = {}): BlockTemplate {
+  return {
+    id: 'b1',
+    name: 'Test Block',
+    abbreviation: 'TB',
+    borderStyle: 'solid',
+    borderWidth: 2,
+    cornerFields: [
+      { position: 'top-left', label: 'ST', fieldStyle: 'underline', labelSize: 1, labelPosition: 'above', padding: 2, margin: 2, fieldWidth: 10, fieldHeight: 5 },
+    ],
+    checkboxes: ['Ground Complete'],
+    bottomField: { label: 'Instructor', fieldStyle: 'underline' },
+    showCornerFields: true,
+    showCheckboxes: true,
+    showBottomField: true,
+    showAbbreviation: true,
+    ...overrides,
+  }
 }
+
+const block: BlockTemplate = makeTestBlock()
 
 describe('block storage', () => {
   it('saves and retrieves blocks', () => {
@@ -46,6 +51,21 @@ describe('block storage', () => {
     saveBlock(updated)
     expect(getBlocks()).toEqual([updated])
   })
+})
+
+describe('block abbreviation uniqueness', () => {
+  it('rejects duplicate abbreviation (case-insensitive)', () => {
+    const block1 = makeTestBlock({ id: 'b1', abbreviation: 'IQ' });
+    const block2 = makeTestBlock({ id: 'b2', abbreviation: 'iq' });
+    saveBlock(block1);
+    expect(() => saveBlock(block2)).toThrow('abbreviation');
+  });
+
+  it('allows updating a block with same abbreviation', () => {
+    const block1 = makeTestBlock({ id: 'b1', abbreviation: 'IQ' });
+    saveBlock(block1);
+    expect(() => saveBlock({ ...block1, name: 'Updated' })).not.toThrow();
+  });
 })
 
 describe('pilot storage', () => {

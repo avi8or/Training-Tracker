@@ -40,7 +40,16 @@ function migrateBlock(b: Record<string, unknown>): BlockTemplate {
 }
 
 export const getBlocks = () => read<Record<string, unknown>>(KEYS.blocks).map(migrateBlock)
-export const saveBlock = (b: BlockTemplate) => saveEntity(KEYS.blocks, b)
+export function saveBlock(b: BlockTemplate): void {
+  const existing = getBlocks()
+  const conflict = existing.find(
+    (e) => e.id !== b.id && e.abbreviation.toLowerCase() === b.abbreviation.toLowerCase()
+  )
+  if (conflict) {
+    throw new Error(`A block with abbreviation "${b.abbreviation}" already exists.`)
+  }
+  saveEntity(KEYS.blocks, b)
+}
 export const deleteBlock = (id: string) => deleteEntity<BlockTemplate>(KEYS.blocks, id)
 
 export const getCurriculums = () => read<Curriculum>(KEYS.curriculums)
