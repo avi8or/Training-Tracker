@@ -16,12 +16,16 @@ const block: BlockTemplate = {
   name: 'Test Block',
   abbreviation: 'TB',
   borderStyle: 'solid',
-  borderWidth: 1,
+  borderWidth: 2,
   cornerFields: [
     { position: 'top-left', label: 'ST', fieldStyle: 'underline', labelSize: 1, labelPosition: 'above', padding: 2, margin: 2, fieldWidth: 10, fieldHeight: 5 },
   ],
   checkboxes: ['Ground Complete'],
   bottomField: { label: 'Instructor', fieldStyle: 'underline' },
+  showCornerFields: true,
+  showCheckboxes: true,
+  showBottomField: true,
+  showAbbreviation: true,
 }
 
 describe('block storage', () => {
@@ -66,6 +70,27 @@ describe('curriculum storage', () => {
     saveCurriculum(curriculum)
     expect(getCurriculums()).toEqual([curriculum])
   })
+})
+
+describe('block migration', () => {
+  it('migrates old blocks to include visibility flags', () => {
+    const oldBlock = {
+      id: 'test-1',
+      name: 'Test',
+      abbreviation: 'T',
+      borderStyle: 'solid' as const,
+      borderWidth: 2,
+      cornerFields: [],
+      checkboxes: [],
+      bottomField: { label: '', fieldStyle: 'none' as const },
+    };
+    localStorage.setItem('tt-blocks', JSON.stringify([oldBlock]));
+    const blocks = getBlocks();
+    expect(blocks[0].showCornerFields).toBe(true);
+    expect(blocks[0].showCheckboxes).toBe(true);
+    expect(blocks[0].showBottomField).toBe(true);
+    expect(blocks[0].showAbbreviation).toBe(true);
+  });
 })
 
 describe('export/import', () => {

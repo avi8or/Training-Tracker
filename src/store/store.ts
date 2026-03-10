@@ -29,7 +29,17 @@ function deleteEntity<T extends { id: string }>(key: string, id: string): void {
   write(key, list.filter((e) => e.id !== id))
 }
 
-export const getBlocks = () => read<BlockTemplate>(KEYS.blocks)
+function migrateBlock(b: Record<string, unknown>): BlockTemplate {
+  return {
+    ...b,
+    showCornerFields: b.showCornerFields ?? true,
+    showCheckboxes: b.showCheckboxes ?? true,
+    showBottomField: b.showBottomField ?? true,
+    showAbbreviation: b.showAbbreviation ?? true,
+  } as BlockTemplate
+}
+
+export const getBlocks = () => read<Record<string, unknown>>(KEYS.blocks).map(migrateBlock)
 export const saveBlock = (b: BlockTemplate) => saveEntity(KEYS.blocks, b)
 export const deleteBlock = (id: string) => deleteEntity<BlockTemplate>(KEYS.blocks, id)
 

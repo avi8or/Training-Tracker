@@ -1,5 +1,5 @@
 export type CornerPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
-export type FieldStyle = 'underline' | 'box'
+export type FieldStyle = 'underline' | 'box' | 'none'
 export type LabelPosition = 'above' | 'below' | 'inside'
 export type BorderStyle = 'solid' | 'dashed' | 'bold' | 'double'
 
@@ -29,4 +29,8 @@ export interface BlockTemplate {
   cornerFields: CornerField[]
   checkboxes: string[]
   bottomField: BottomField
+  showCornerFields: boolean
+  showCheckboxes: boolean
+  showBottomField: boolean
+  showAbbreviation: boolean
 }
