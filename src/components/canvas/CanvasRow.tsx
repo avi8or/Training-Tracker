@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import { TrackerRow, BlockTemplate } from '../../types';
+import type { TrackerRow, BlockTemplate } from '../../types';
 import { SvgBlock } from '../svg/SvgBlock';
 import { BLOCK } from '../svg/constants';
 

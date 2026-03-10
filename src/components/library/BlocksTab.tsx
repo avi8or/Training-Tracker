@@ -1,6 +1,6 @@
 import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
-import { BlockTemplate } from '../../types';
+import type { BlockTemplate } from '../../types';
 import { SvgBlock } from '../svg/SvgBlock';
 import { BLOCK } from '../svg/constants';
 

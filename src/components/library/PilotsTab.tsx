@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
-import { Pilot } from '../../types';
+import type { Pilot } from '../../types';
 
 interface PilotsTabProps {
   pilots: Pilot[];

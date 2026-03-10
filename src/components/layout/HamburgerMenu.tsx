@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tracker } from '../../types';
+import type { Tracker } from '../../types';
 
 interface HamburgerMenuProps {
   open: boolean;

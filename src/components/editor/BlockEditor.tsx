@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BlockTemplate, CornerField, FieldStyle } from '../../types';
+import type { BlockTemplate, CornerField, FieldStyle } from '../../types';
 import { SvgBlock } from '../svg/SvgBlock';
 import { BLOCK } from '../svg/constants';
 

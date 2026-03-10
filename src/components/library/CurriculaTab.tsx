@@ -1,6 +1,6 @@
 import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
-import { Curriculum, BlockTemplate } from '../../types';
+import type { Curriculum, BlockTemplate } from '../../types';
 
 interface CurriculaTabProps {
   curriculums: Curriculum[];

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BlockTemplate, Pilot, Curriculum } from '../../types';
+import type { BlockTemplate, Pilot, Curriculum } from '../../types';
 import BlocksTab from './BlocksTab';
 import PilotsTab from './PilotsTab';
 import CurriculaTab from './CurriculaTab';

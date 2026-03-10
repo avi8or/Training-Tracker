@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import { TrackerRow, BlockTemplate, Curriculum } from '../../types';
+import type { TrackerRow, BlockTemplate, Curriculum } from '../../types';
 import CanvasRow from './CanvasRow';
 
 interface TrackerCanvasProps {

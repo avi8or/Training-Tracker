@@ -1,4 +1,4 @@
-import { BlockTemplate, CurriculumSection } from '../types';
+import type { BlockTemplate, CurriculumSection } from '../types';
 
 export interface ShorthandResult {
   sections: CurriculumSection[];

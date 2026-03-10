@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { DndContext, DragEndEvent, pointerWithin } from '@dnd-kit/core';
+import { DndContext, pointerWithin } from '@dnd-kit/core';
+import type { DragEndEvent } from '@dnd-kit/core';
 import { v4 as uuid } from 'uuid';
-import { BlockTemplate, Curriculum, Pilot, Tracker, TrackerRow, BlockInstance } from '../../types';
+import type { BlockTemplate, Curriculum, Pilot, Tracker, TrackerRow, BlockInstance } from '../../types';
 import * as store from '../../store/store';
 import { DEFAULT_BLOCKS } from '../../store/defaults';
 import { parseShorthand, parseRowShorthand } from '../../utils/shorthand';
