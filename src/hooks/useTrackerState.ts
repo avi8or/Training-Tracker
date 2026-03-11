@@ -90,6 +90,7 @@ export interface TrackerState {
   setMenuOpen: (open: boolean) => void;
   libraryCollapsed: boolean;
   setLibraryCollapsed: (collapsed: boolean) => void;
+  importing: boolean;
 }
 
 export function useTrackerState(
@@ -118,6 +119,7 @@ export function useTrackerState(
   const [menuOpen, setMenuOpen] = useState(false);
   const [libraryCollapsed, setLibraryCollapsed] = useState(false);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const reload = useCallback(() => {
     setBlocks(store.getBlocks());
@@ -318,6 +320,7 @@ export function useTrackerState(
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
+      setImporting(true);
       const reader = new FileReader();
       reader.onload = () => {
         try {
@@ -331,7 +334,13 @@ export function useTrackerState(
           showToast('Data imported successfully.', 'success');
         } catch {
           showToast('Failed to import data.', 'error');
+        } finally {
+          setImporting(false);
         }
+      };
+      reader.onerror = () => {
+        setImporting(false);
+        showToast('Failed to read file.', 'error');
       };
       reader.readAsText(file);
     };
@@ -352,6 +361,7 @@ export function useTrackerState(
     setMenuOpen,
     libraryCollapsed,
     setLibraryCollapsed,
+    importing,
 
     // Actions
     createNewTracker,

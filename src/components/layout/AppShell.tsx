@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core';
 import type { DragStartEvent, DragEndEvent } from '@dnd-kit/core';
 import type { BlockTemplate, Curriculum, TrackerRow, BlockInstance } from '../../types';
@@ -12,13 +12,14 @@ import TopBar from './TopBar';
 import HamburgerMenu from './HamburgerMenu';
 import LibraryPanel from '../library/LibraryPanel';
 import TrackerCanvas from '../canvas/TrackerCanvas';
-import BlockEditor from '../editor/BlockEditor';
 import { ToastContainer } from '../ui/Toast';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { InputDialog } from '../ui/InputDialog';
 import { SvgTracker } from '../svg/SvgTracker';
 import { SvgBlock } from '../svg/SvgBlock';
 import { BLOCK } from '../svg/constants';
+
+const BlockEditor = lazy(() => import('../editor/BlockEditor'));
 
 export default function AppShell() {
   const { toasts, show: showToast, dismiss: dismissToast } = useToast();
@@ -201,13 +202,23 @@ export default function AppShell() {
         onImport={t.handleImport}
       />
 
-      {/* WYSIWYG Block Editor */}
-      {t.editingBlock && (
-        <BlockEditor
-          template={t.editingBlock}
-          onSave={t.handleSaveBlock}
-          onClose={() => t.setEditingBlockId(null)}
-        />
+      {/* WYSIWYG Block Editor (lazy-loaded) */}
+      <Suspense fallback={null}>
+        {t.editingBlock && (
+          <BlockEditor
+            template={t.editingBlock}
+            onSave={t.handleSaveBlock}
+            onClose={() => t.setEditingBlockId(null)}
+          />
+        )}
+      </Suspense>
+
+      {/* Import loading overlay */}
+      {t.importing && (
+        <div className="import-overlay">
+          <div className="import-spinner" />
+          <span>Importing…</span>
+        </div>
       )}
 
       {/* Context Menu */}

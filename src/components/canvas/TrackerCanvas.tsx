@@ -26,6 +26,7 @@ export default function TrackerCanvas(props: TrackerCanvasProps) {
     onShorthandSubmit, onInfoColumnResize, onGlobalShorthand, onRowContextMenu,
   } = props;
   const [globalInput, setGlobalInput] = useState('');
+  const [showHelp, setShowHelp] = useState(false);
   const resizeStyle = useMemo(() => ({ left: infoColumnWidth }), [infoColumnWidth]);
 
   const { setNodeRef: addRowRef, isOver: isOverAddRow } = useDroppable({
@@ -62,13 +63,25 @@ export default function TrackerCanvas(props: TrackerCanvasProps) {
   return (
     <div className="tracker-canvas">
       <div className="canvas-global-bar">
-        <input
-          className="canvas-global-input"
-          value={globalInput}
-          onChange={e => setGlobalInput(e.target.value)}
-          onKeyDown={handleGlobalKeyDown}
-          placeholder="Alice, PC-12: I-1 I-2 I-3 | CK | AO  (global shorthand)"
-        />
+        <div className="canvas-global-bar-row">
+          <input
+            className="canvas-global-input"
+            value={globalInput}
+            onChange={e => setGlobalInput(e.target.value)}
+            onKeyDown={handleGlobalKeyDown}
+            placeholder="Alice, PC-12: I-1 I-2 I-3 | CK | AO"
+          />
+          <button className="shorthand-help-btn" onClick={() => setShowHelp(!showHelp)} title="Shorthand syntax help">?</button>
+        </div>
+        {showHelp && (
+          <div className="shorthand-help">
+            <div className="shorthand-help-title">Shorthand Syntax</div>
+            <div className="shorthand-help-row"><code>I-1 I-2 CK</code> — blocks by abbreviation (row shorthand)</div>
+            <div className="shorthand-help-row"><code>I-1 I-2 | CK | AO</code> — pipe <code>|</code> separates sections</div>
+            <div className="shorthand-help-row"><code>Alice, PC-12: I-1 I-2</code> — global: name, airframe: blocks</div>
+            <div className="shorthand-help-row">Press <kbd>Enter</kbd> to submit, <kbd>Esc</kbd> to cancel</div>
+          </div>
+        )}
       </div>
       <div className="canvas-grid">
         <div className="canvas-resize-handle" style={resizeStyle} onMouseDown={handleMouseDown} />
