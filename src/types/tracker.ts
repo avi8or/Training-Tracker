@@ -12,6 +12,7 @@ export interface InfoColumnConfig {
 }
 
 export interface BlockInstance {
+  id: string
   templateId: string
   cornerValues: Record<string, string>
   checkboxValues: Record<string, boolean>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, memo } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import type { Pilot } from '../../types';
 
@@ -8,7 +8,7 @@ interface PilotsTabProps {
   onDeletePilot: (id: string) => void;
 }
 
-function DraggablePilot({ pilot }: { pilot: Pilot }) {
+const DraggablePilot = memo(function DraggablePilot({ pilot }: { pilot: Pilot }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `library-pilot-${pilot.id}`,
     data: { type: 'pilot', pilotId: pilot.id, pilotName: pilot.name, airframe: pilot.airframe },
@@ -25,9 +25,9 @@ function DraggablePilot({ pilot }: { pilot: Pilot }) {
       <span className="library-pilot-airframe">{pilot.airframe}</span>
     </div>
   );
-}
+});
 
-export default function PilotsTab({ pilots, onAddPilot, onDeletePilot }: PilotsTabProps) {
+export default function PilotsTab({ pilots, onAddPilot }: PilotsTabProps) {
   const [name, setName] = useState('');
   const [airframe, setAirframe] = useState('');
 

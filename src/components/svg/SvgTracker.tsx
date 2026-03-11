@@ -1,6 +1,8 @@
+import { useMemo, memo } from 'react'
 import type { Tracker, BlockTemplate, Curriculum } from '../../types'
 import { ROW } from './constants'
-import { SvgRow, getBlockHeight, getRowWidth } from './SvgRow'
+import { SvgRow } from './SvgRow'
+import { getBlockHeight, getRowWidth } from './layout'
 
 interface SvgTrackerProps {
   tracker: Tracker
@@ -9,7 +11,7 @@ interface SvgTrackerProps {
   scale?: number
 }
 
-export function SvgTracker({
+export const SvgTracker = memo(function SvgTracker({
   tracker,
   blocks,
   curriculums,
@@ -19,18 +21,22 @@ export function SvgTracker({
   const rowH = getBlockHeight(s)
   const rowGap = ROW.gap * s
 
-  const curriculumMap = new Map<string, Curriculum>()
-  curriculums.forEach((c) => curriculumMap.set(c.id, c))
+  const curriculumMap = useMemo(
+    () => new Map(curriculums.map(c => [c.id, c])),
+    [curriculums],
+  )
 
-  // Calculate max width across all rows
-  let maxWidth = 0
-  tracker.rows.forEach((row) => {
-    const curriculum = curriculumMap.get(row.curriculumId)
-    if (curriculum) {
-      const w = getRowWidth(curriculum, tracker.infoColumnConfig, s)
-      if (w > maxWidth) maxWidth = w
-    }
-  })
+  const maxWidth = useMemo(() => {
+    let w = 0
+    tracker.rows.forEach((row) => {
+      const curriculum = curriculumMap.get(row.curriculumId)
+      if (curriculum) {
+        const rw = getRowWidth(curriculum, tracker.infoColumnConfig, s)
+        if (rw > w) w = rw
+      }
+    })
+    return w
+  }, [tracker.rows, tracker.infoColumnConfig, curriculumMap, s])
 
   const totalHeight =
     tracker.rows.length * rowH +
@@ -65,4 +71,4 @@ export function SvgTracker({
       })}
     </svg>
   )
-}
+})

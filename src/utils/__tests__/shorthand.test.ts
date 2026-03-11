@@ -1,5 +1,6 @@
+import { describe, it, expect } from 'vitest';
 import { parseShorthand, parseRowShorthand } from '../shorthand';
-import { BlockTemplate } from '../../types';
+import type { BlockTemplate } from '../../types';
 
 const mockBlocks: BlockTemplate[] = [
   { id: 'b1', abbreviation: 'I-1', name: 'Initial 1' } as BlockTemplate,

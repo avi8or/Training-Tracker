@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import type { TrackerRow, BlockTemplate, Curriculum } from '../../types';
 import CanvasRow from './CanvasRow';
@@ -12,6 +12,7 @@ interface TrackerCanvasProps {
   onAddRow: () => void;
   onClickBlock: (templateId: string) => void;
   onRemoveBlock: (rowIndex: number, blockIndex: number) => void;
+  onReorderBlocks: (rowIndex: number, oldIndex: number, newIndex: number) => void;
   onShorthandSubmit: (rowIndex: number, shorthand: string) => void;
   onInfoColumnResize: (width: number) => void;
   onGlobalShorthand: (shorthand: string) => void;
@@ -21,10 +22,11 @@ interface TrackerCanvasProps {
 export default function TrackerCanvas(props: TrackerCanvasProps) {
   const {
     rows, blocks, infoColumnWidth,
-    onUpdateRow, onAddRow, onClickBlock, onRemoveBlock,
+    onUpdateRow, onAddRow, onClickBlock, onRemoveBlock, onReorderBlocks,
     onShorthandSubmit, onInfoColumnResize, onGlobalShorthand, onRowContextMenu,
   } = props;
   const [globalInput, setGlobalInput] = useState('');
+  const resizeStyle = useMemo(() => ({ left: infoColumnWidth }), [infoColumnWidth]);
 
   const { setNodeRef: addRowRef, isOver: isOverAddRow } = useDroppable({
     id: 'canvas-add-row',
@@ -69,7 +71,7 @@ export default function TrackerCanvas(props: TrackerCanvasProps) {
         />
       </div>
       <div className="canvas-grid">
-        <div className="canvas-resize-handle" style={{ left: infoColumnWidth }} onMouseDown={handleMouseDown} />
+        <div className="canvas-resize-handle" style={resizeStyle} onMouseDown={handleMouseDown} />
         {rows.length === 0 ? (
           <div className="canvas-empty">
             <p>Drag blocks or pilots here to start building</p>
@@ -86,6 +88,7 @@ export default function TrackerCanvas(props: TrackerCanvasProps) {
               onUpdateRow={onUpdateRow}
               onClickBlock={onClickBlock}
               onRemoveBlock={onRemoveBlock}
+              onReorderBlocks={onReorderBlocks}
               onShorthandSubmit={onShorthandSubmit}
               onContextMenu={onRowContextMenu}
             />

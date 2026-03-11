@@ -1,4 +1,4 @@
-import React from 'react';
+import { useMemo, memo } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import type { Curriculum, BlockTemplate } from '../../types';
 
@@ -8,17 +8,20 @@ interface CurriculaTabProps {
   onDeleteCurriculum: (id: string) => void;
 }
 
-function DraggableCurriculum({ curriculum, blocks }: { curriculum: Curriculum; blocks: BlockTemplate[] }) {
+const DraggableCurriculum = memo(function DraggableCurriculum({ curriculum, blocks }: { curriculum: Curriculum; blocks: BlockTemplate[] }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `library-curriculum-${curriculum.id}`,
     data: { type: 'curriculum', curriculumId: curriculum.id },
   });
 
-  const blockCount = curriculum.sections.reduce((sum, s) => sum + s.blockIds.length, 0);
-  const blockMap = new Map(blocks.map(b => [b.id, b]));
-  const shorthand = curriculum.sections
-    .map(s => s.blockIds.map(id => blockMap.get(id)?.abbreviation ?? '?').join(' '))
-    .join(' | ');
+  const { blockCount, shorthand } = useMemo(() => {
+    const count = curriculum.sections.reduce((sum, s) => sum + s.blockIds.length, 0);
+    const bMap = new Map(blocks.map(b => [b.id, b]));
+    const sh = curriculum.sections
+      .map(s => s.blockIds.map(id => bMap.get(id)?.abbreviation ?? '?').join(' '))
+      .join(' | ');
+    return { blockCount: count, shorthand: sh };
+  }, [curriculum, blocks]);
 
   return (
     <div
@@ -32,9 +35,9 @@ function DraggableCurriculum({ curriculum, blocks }: { curriculum: Curriculum; b
       <div className="library-curriculum-shorthand">{shorthand}</div>
     </div>
   );
-}
+});
 
-export default function CurriculaTab({ curriculums, blocks, onDeleteCurriculum }: CurriculaTabProps) {
+export default function CurriculaTab({ curriculums, blocks }: CurriculaTabProps) {
   return (
     <div className="library-tab-content">
       {curriculums.length === 0 ? (

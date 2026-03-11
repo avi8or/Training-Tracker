@@ -1,5 +1,7 @@
+import { useMemo, memo } from 'react';
 import type { TrackerRow, BlockTemplate, Curriculum, InfoColumnConfig } from '../../types'
 import { BLOCK, ROW } from './constants'
+import { getBlockHeight } from './layout'
 import { SvgBlock } from './SvgBlock'
 import { SvgInfoColumn } from './SvgInfoColumn'
 
@@ -13,38 +15,7 @@ interface SvgRowProps {
   scale?: number
 }
 
-export function getBlockHeight(scale = 1): number {
-  return (BLOCK.height + BLOCK.checkboxAreaHeight + BLOCK.bottomFieldHeight) * scale
-}
-
-export function getRowWidth(
-  curriculum: Curriculum,
-  infoColumnConfig: InfoColumnConfig,
-  scale = 1,
-): number {
-  const s = scale
-  const infoW = infoColumnConfig.width * s
-  const blockW = BLOCK.width * s
-  const gap = ROW.gap * s
-  const pipeW = ROW.pipeWidth * s
-
-  let totalBlocks = 0
-  curriculum.sections.forEach((section) => {
-    totalBlocks += section.blockIds.length
-  })
-
-  const numSectionDividers = Math.max(0, curriculum.sections.length - 1)
-
-  return (
-    infoW +
-    gap +
-    totalBlocks * blockW +
-    (totalBlocks > 0 ? (totalBlocks - 1) * gap : 0) +
-    numSectionDividers * (pipeW + gap * 2)
-  )
-}
-
-export function SvgRow({
+export const SvgRow = memo(function SvgRow({
   row,
   blocks,
   curriculum,
@@ -60,8 +31,11 @@ export function SvgRow({
   const rowH = getBlockHeight(s)
   const infoW = infoColumnConfig.width * s
 
-  const blockMap = new Map<string, BlockTemplate>()
-  blocks.forEach((b) => blockMap.set(b.id, b))
+  const blockMap = useMemo(() => {
+    const m = new Map<string, BlockTemplate>()
+    blocks.forEach((b) => m.set(b.id, b))
+    return m
+  }, [blocks])
 
   let cursorX = x + infoW + gap
 
@@ -132,4 +106,4 @@ export function SvgRow({
   })
 
   return <g>{elements}</g>
-}
+})

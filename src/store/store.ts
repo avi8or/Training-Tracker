@@ -9,7 +9,14 @@ const KEYS = {
 
 function read<T>(key: string): T[] {
   const raw = localStorage.getItem(key)
-  return raw ? JSON.parse(raw) : []
+  if (!raw) return []
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed as T[]
+  } catch {
+    return []
+  }
 }
 
 function write<T>(key: string, data: T[]): void {
@@ -69,6 +76,20 @@ export interface ExportData {
   curriculums: Curriculum[]
   pilots: Pilot[]
   trackers: Tracker[]
+}
+
+/** Validates that imported data has the expected shape */
+export function validateExportData(data: unknown): data is ExportData {
+  if (typeof data !== 'object' || data === null) return false
+  const d = data as Record<string, unknown>
+  const hasValidArray = (key: string) =>
+    !d[key] || (Array.isArray(d[key]) && (d[key] as unknown[]).every(
+      item => typeof item === 'object' && item !== null && 'id' in item
+    ))
+  return hasValidArray('blocks')
+    && hasValidArray('curriculums')
+    && hasValidArray('pilots')
+    && hasValidArray('trackers')
 }
 
 export function exportAll(): ExportData {

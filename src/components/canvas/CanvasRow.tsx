@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, memo } from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import type { TrackerRow, BlockTemplate } from '../../types';
+import { SortableContext, useSortable, horizontalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import type { TrackerRow, BlockTemplate, BlockInstance } from '../../types';
+import { useClickOrDrag } from '../../hooks/useClickOrDrag';
 import { SvgBlock } from '../svg/SvgBlock';
 import { BLOCK } from '../svg/constants';
 
@@ -12,12 +15,64 @@ interface CanvasRowProps {
   onUpdateRow: (index: number, row: TrackerRow) => void;
   onClickBlock: (templateId: string) => void;
   onRemoveBlock: (rowIndex: number, blockIndex: number) => void;
+  onReorderBlocks: (rowIndex: number, oldIndex: number, newIndex: number) => void;
   onShorthandSubmit: (rowIndex: number, shorthand: string) => void;
   onContextMenu: (rowIndex: number, x: number, y: number) => void;
 }
 
+const SortableBlock = memo(function SortableBlock({
+  inst,
+  blockIndex,
+  rowIndex,
+  template,
+  onClickBlock,
+}: {
+  inst: BlockInstance;
+  blockIndex: number;
+  rowIndex: number;
+  template: BlockTemplate;
+  onClickBlock: (templateId: string) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: inst.id,
+    data: { type: 'sortable-block', rowIndex, blockIndex },
+  });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Translate.toString(transform),
+    transition,
+    opacity: isDragging ? 0.3 : 1,
+  };
+
+  const handlePointerDown = useClickOrDrag(
+    () => onClickBlock(inst.templateId),
+    (e) => listeners?.onPointerDown?.(e as unknown as React.PointerEvent<Element>),
+  );
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`canvas-block${isDragging ? ' dragging-source' : ''}`}
+      style={style}
+      {...attributes}
+      onPointerDown={handlePointerDown}
+    >
+      <svg width={BLOCK.width} height={BLOCK.height} viewBox={`0 0 ${BLOCK.width} ${BLOCK.height}`}>
+        <SvgBlock template={template} x={0} y={0} />
+      </svg>
+    </div>
+  );
+});
+
 export default function CanvasRow(props: CanvasRowProps) {
-  const { row, rowIndex, blocks, infoColumnWidth, onUpdateRow, onClickBlock, onRemoveBlock, onShorthandSubmit, onContextMenu } = props;
+  const { row, rowIndex, blocks, infoColumnWidth, onUpdateRow, onClickBlock, onShorthandSubmit, onContextMenu } = props;
   const [showShorthand, setShowShorthand] = useState(false);
   const [shorthandInput, setShorthandInput] = useState('');
 
@@ -26,7 +81,9 @@ export default function CanvasRow(props: CanvasRowProps) {
     data: { type: 'row', rowIndex },
   });
 
-  const blockMap = new Map(blocks.map(b => [b.id, b]));
+  const blockMap = useMemo(() => new Map(blocks.map(b => [b.id, b])), [blocks]);
+  const sortableIds = useMemo(() => row.blocks.map(inst => inst.id), [row.blocks]);
+  const infoStyle = useMemo(() => ({ width: infoColumnWidth }), [infoColumnWidth]);
 
   function handleShorthand(e: React.KeyboardEvent) {
     if (e.key === 'Enter' && shorthandInput.trim()) {
@@ -47,7 +104,7 @@ export default function CanvasRow(props: CanvasRowProps) {
 
   return (
     <div ref={setNodeRef} className={`canvas-row ${isOver ? 'drop-target' : ''}`} onContextMenu={handleContextMenu}>
-      <div className="canvas-row-info" style={{ width: infoColumnWidth }}>
+      <div className="canvas-row-info" style={infoStyle}>
         <input
           className="canvas-pilot-name"
           value={row.pilotName}
@@ -62,21 +119,22 @@ export default function CanvasRow(props: CanvasRowProps) {
         />
       </div>
       <div className="canvas-row-blocks">
-        {row.blocks.map((inst, i) => {
-          const template = blockMap.get(inst.templateId);
-          if (!template) return <div key={i} className="canvas-block missing">?</div>;
-          return (
-            <div
-              key={`${inst.templateId}-${i}`}
-              className="canvas-block"
-              onClick={() => onClickBlock(inst.templateId)}
-            >
-              <svg width={BLOCK.width} height={BLOCK.height} viewBox={`0 0 ${BLOCK.width} ${BLOCK.height}`}>
-                <SvgBlock template={template} x={0} y={0} />
-              </svg>
-            </div>
-          );
-        })}
+        <SortableContext items={sortableIds} strategy={horizontalListSortingStrategy}>
+          {row.blocks.map((inst, i) => {
+            const template = blockMap.get(inst.templateId);
+            if (!template) return <div key={inst.id} className="canvas-block missing">?</div>;
+            return (
+              <SortableBlock
+                key={inst.id}
+                inst={inst}
+                blockIndex={i}
+                rowIndex={rowIndex}
+                template={template}
+                onClickBlock={onClickBlock}
+              />
+            );
+          })}
+        </SortableContext>
         <button className="canvas-shorthand-toggle" onClick={() => setShowShorthand(!showShorthand)} title="Shorthand input">
           &gt;_
         </button>
