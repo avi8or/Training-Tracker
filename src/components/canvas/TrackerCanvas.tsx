@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import type { TrackerRow, BlockTemplate, Curriculum } from '../../types';
+import type { TrackerRow, BlockTemplate, Curriculum, LayoutConfig } from '../../types';
 import CanvasRow from './CanvasRow';
 
 interface TrackerCanvasProps {
@@ -8,6 +8,7 @@ interface TrackerCanvasProps {
   blocks: BlockTemplate[];
   curriculums: Curriculum[];
   infoColumnWidth: number;
+  layoutConfig?: LayoutConfig;
   onUpdateRow: (index: number, row: TrackerRow) => void;
   onAddRow: () => void;
   onClickBlock: (templateId: string) => void;
@@ -21,10 +22,13 @@ interface TrackerCanvasProps {
 
 export default function TrackerCanvas(props: TrackerCanvasProps) {
   const {
-    rows, blocks, infoColumnWidth,
+    rows, blocks, infoColumnWidth, layoutConfig,
     onUpdateRow, onAddRow, onClickBlock, onRemoveBlock, onReorderBlocks,
     onShorthandSubmit, onInfoColumnResize, onGlobalShorthand, onRowContextMenu,
   } = props;
+  const blockGap = layoutConfig?.blockGap ?? 2;
+  const rowGap = layoutConfig?.rowGap ?? 4;
+  const blockScale = layoutConfig?.blockScale ?? 1;
   const [globalInput, setGlobalInput] = useState('');
   const [showHelp, setShowHelp] = useState(false);
   const resizeStyle = useMemo(() => ({ left: infoColumnWidth }), [infoColumnWidth]);
@@ -98,6 +102,9 @@ export default function TrackerCanvas(props: TrackerCanvasProps) {
               rowIndex={i}
               blocks={blocks}
               infoColumnWidth={infoColumnWidth}
+              blockGap={blockGap}
+              blockScale={blockScale}
+              rowGap={rowGap}
               onUpdateRow={onUpdateRow}
               onClickBlock={onClickBlock}
               onRemoveBlock={onRemoveBlock}

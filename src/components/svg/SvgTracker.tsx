@@ -18,8 +18,11 @@ export const SvgTracker = memo(function SvgTracker({
   scale = 1,
 }: SvgTrackerProps) {
   const s = scale
+  const lc = tracker.layoutConfig
+  const blockGap = lc?.blockGap
+  const rowGapVal = lc?.rowGap ?? ROW.gap
   const rowH = getBlockHeight(s)
-  const rowGap = ROW.gap * s
+  const rowGap = rowGapVal * s
 
   const curriculumMap = useMemo(
     () => new Map(curriculums.map(c => [c.id, c])),
@@ -31,7 +34,7 @@ export const SvgTracker = memo(function SvgTracker({
     tracker.rows.forEach((row) => {
       const curriculum = curriculumMap.get(row.curriculumId)
       if (curriculum) {
-        const rw = getRowWidth(curriculum, tracker.infoColumnConfig, s)
+        const rw = getRowWidth(curriculum, tracker.infoColumnConfig, s, blockGap)
         if (rw > w) w = rw
       }
     })
@@ -66,6 +69,7 @@ export const SvgTracker = memo(function SvgTracker({
             x={padding}
             y={padding + i * (rowH + rowGap)}
             scale={s}
+            blockGap={blockGap}
           />
         )
       })}

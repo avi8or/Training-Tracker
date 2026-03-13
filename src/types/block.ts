@@ -18,6 +18,8 @@ export interface CornerField {
 export interface BottomField {
   label: string
   fieldStyle: FieldStyle
+  position?: 'inside' | 'outside'
+  spacing?: number
 }
 
 export interface BlockTemplate {
@@ -33,4 +35,6 @@ export interface BlockTemplate {
   showCheckboxes: boolean
   showBottomField: boolean
   showAbbreviation: boolean
+  abbreviationSize?: number
+  abbreviationWeight?: 'normal' | 'bold' | 'light'
 }

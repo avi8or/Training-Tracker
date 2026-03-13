@@ -296,7 +296,7 @@ describe('useTrackerState', () => {
       expect(result.current.currentTracker!.rows[0].blocks[0].templateId).toBe('iq-id');
     });
 
-    it('handleRowShorthand shows toast for unrecognized abbreviations', () => {
+    it('handleRowShorthand auto-creates blocks for unknown abbreviations', () => {
       const block = makeBlock({ id: 'iq-id', abbreviation: 'IQ' });
       const row = makeRow();
       const tracker = makeTracker({ rows: [row] });
@@ -308,16 +308,16 @@ describe('useTrackerState', () => {
         result.current.handleRowShorthand(0, 'IQ UNKNOWN XYZ');
       });
 
+      // Should show info toast about created blocks, not error
       expect(showToast).toHaveBeenCalledWith(
         expect.stringContaining('UNKNOWN'),
-        'error',
+        'info',
       );
-      expect(showToast).toHaveBeenCalledWith(
-        expect.stringContaining('XYZ'),
-        'error',
-      );
-      // The recognized block should still be added
-      expect(result.current.currentTracker!.rows[0].blocks).toHaveLength(1);
+      // All 3 blocks should be added (IQ + 2 auto-created)
+      expect(result.current.currentTracker!.rows[0].blocks).toHaveLength(3);
+      // New block templates should exist
+      expect(result.current.blocks.find(b => b.abbreviation === 'UNKNOWN')).toBeDefined();
+      expect(result.current.blocks.find(b => b.abbreviation === 'XYZ')).toBeDefined();
     });
   });
 

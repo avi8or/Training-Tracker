@@ -217,30 +217,63 @@ export function useTrackerState(
     setCurriculums(store.getCurriculums());
   }
 
+  // --- Auto-create missing blocks ---
+  function autoCreateBlocks(abbreviations: string[]): BlockTemplate[] {
+    const created: BlockTemplate[] = [];
+    for (const abbr of abbreviations) {
+      const newBlock: BlockTemplate = {
+        id: uuid(),
+        name: abbr,
+        abbreviation: abbr,
+        borderStyle: 'solid',
+        borderWidth: 1,
+        cornerFields: [],
+        checkboxes: [],
+        bottomField: { label: '', fieldStyle: 'none' },
+        showCornerFields: false,
+        showCheckboxes: false,
+        showBottomField: false,
+        showAbbreviation: true,
+      };
+      store.saveBlock(newBlock);
+      created.push(newBlock);
+    }
+    return created;
+  }
+
+  /** Parse shorthand, auto-creating any missing block templates. Returns updated blocks list. */
+  function parseWithAutoCreate(shorthand: string, currentBlocks: BlockTemplate[]) {
+    const first = parseShorthand(shorthand, currentBlocks);
+    if (first.unrecognized.length === 0) {
+      return { result: first, blocks: currentBlocks };
+    }
+    const created = autoCreateBlocks(first.unrecognized);
+    const updatedBlocks = [...currentBlocks, ...created];
+    setBlocks(updatedBlocks);
+    showToast(`Created blocks: ${first.unrecognized.join(', ')}`, 'info');
+    const result = parseShorthand(shorthand, updatedBlocks);
+    return { result, blocks: updatedBlocks };
+  }
+
   // --- Shorthand ---
   function handleRowShorthand(rowIndex: number, shorthand: string) {
     if (!currentTracker) return;
-    const result = parseShorthand(shorthand, blocks);
-    if (result.unrecognized.length > 0) {
-      showToast(`Unrecognized: ${result.unrecognized.join(', ')}`, 'error');
-    }
+    const { result, blocks: updatedBlocks } = parseWithAutoCreate(shorthand, blocks);
     const allIds = result.sections.flatMap(s => s.blockIds);
-    const { instances } = resolveBlockInstances(allIds, blocks);
+    const { instances } = resolveBlockInstances(allIds, updatedBlocks);
     const rows = [...currentTracker.rows];
     rows[rowIndex] = { ...rows[rowIndex], blocks: [...rows[rowIndex].blocks, ...instances] };
     saveCurrentTracker({ ...currentTracker, rows });
   }
 
   function handleGlobalShorthand(shorthand: string) {
-    const result = parseRowShorthand(shorthand, blocks);
-    if (result.unrecognized.length > 0) {
-      showToast(`Unrecognized: ${result.unrecognized.join(', ')}`, 'error');
-    }
+    const { result, blocks: updatedBlocks } = parseWithAutoCreate(shorthand, blocks);
+    const rowResult = parseRowShorthand(shorthand, updatedBlocks);
     const allIds = result.sections.flatMap(s => s.blockIds);
-    const { instances } = resolveBlockInstances(allIds, blocks);
+    const { instances } = resolveBlockInstances(allIds, updatedBlocks);
     const newRow: TrackerRow = {
-      pilotName: result.pilotName,
-      airframe: result.airframe,
+      pilotName: rowResult.pilotName,
+      airframe: rowResult.airframe,
       curriculumId: '',
       blocks: instances,
     };
@@ -270,10 +303,15 @@ export function useTrackerState(
       name: 'New Block',
       abbreviation: `B${Date.now().toString(36).slice(-3).toUpperCase()}`,
       borderStyle: 'solid',
-      borderWidth: 2,
-      cornerFields: [],
-      checkboxes: [],
-      bottomField: { label: '', fieldStyle: 'none' },
+      borderWidth: 1,
+      cornerFields: [
+        { position: 'top-left', label: 'TL', fieldStyle: 'box', labelSize: 0.5, labelPosition: 'above', padding: 1, margin: 1, fieldWidth: 8, fieldHeight: 4 },
+        { position: 'top-right', label: 'TR', fieldStyle: 'box', labelSize: 0.5, labelPosition: 'above', padding: 1, margin: 1, fieldWidth: 8, fieldHeight: 4 },
+        { position: 'bottom-left', label: 'BL', fieldStyle: 'box', labelSize: 0.5, labelPosition: 'below', padding: 1, margin: 1, fieldWidth: 8, fieldHeight: 4 },
+        { position: 'bottom-right', label: 'BR', fieldStyle: 'box', labelSize: 0.5, labelPosition: 'below', padding: 1, margin: 1, fieldWidth: 8, fieldHeight: 4 },
+      ],
+      checkboxes: ['Ground', 'Flight'],
+      bottomField: { label: 'Instructor', fieldStyle: 'underline', position: 'outside', spacing: 1 },
       showCornerFields: true,
       showCheckboxes: true,
       showBottomField: true,

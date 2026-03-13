@@ -5,13 +5,16 @@ import { CSS } from '@dnd-kit/utilities';
 import type { TrackerRow, BlockTemplate, BlockInstance } from '../../types';
 import { useClickOrDrag } from '../../hooks/useClickOrDrag';
 import { SvgBlock } from '../svg/SvgBlock';
-import { BLOCK } from '../svg/constants';
+import { getTemplateDimensions } from '../svg/layout';
 
 interface CanvasRowProps {
   row: TrackerRow;
   rowIndex: number;
   blocks: BlockTemplate[];
   infoColumnWidth: number;
+  blockGap: number;
+  blockScale: number;
+  rowGap: number;
   onUpdateRow: (index: number, row: TrackerRow) => void;
   onClickBlock: (templateId: string) => void;
   onRemoveBlock: (rowIndex: number, blockIndex: number) => void;
@@ -25,14 +28,21 @@ const SortableBlock = memo(function SortableBlock({
   blockIndex,
   rowIndex,
   template,
+  blockScale,
   onClickBlock,
+  onRemove,
 }: {
   inst: BlockInstance;
   blockIndex: number;
   rowIndex: number;
   template: BlockTemplate;
+  blockScale: number;
   onClickBlock: (templateId: string) => void;
+  onRemove: (rowIndex: number, blockIndex: number) => void;
 }) {
+  const dims = getTemplateDimensions(template);
+  const scaledW = Math.round(dims.width * blockScale);
+  const scaledH = Math.round(dims.totalHeight * blockScale);
   const {
     attributes,
     listeners,
@@ -64,15 +74,20 @@ const SortableBlock = memo(function SortableBlock({
       {...attributes}
       onPointerDown={handlePointerDown}
     >
-      <svg width={BLOCK.width} height={BLOCK.height} viewBox={`0 0 ${BLOCK.width} ${BLOCK.height}`}>
+      <svg width={scaledW} height={scaledH} viewBox={`0 0 ${dims.width} ${dims.totalHeight}`}>
         <SvgBlock template={template} x={0} y={0} />
       </svg>
+      <button
+        className="canvas-block-remove"
+        onClick={e => { e.stopPropagation(); onRemove(rowIndex, blockIndex); }}
+        onPointerDown={e => e.stopPropagation()}
+      >×</button>
     </div>
   );
 });
 
 export default function CanvasRow(props: CanvasRowProps) {
-  const { row, rowIndex, blocks, infoColumnWidth, onUpdateRow, onClickBlock, onShorthandSubmit, onContextMenu } = props;
+  const { row, rowIndex, blocks, infoColumnWidth, blockGap, blockScale, rowGap, onUpdateRow, onClickBlock, onRemoveBlock, onShorthandSubmit, onContextMenu } = props;
   const [showShorthand, setShowShorthand] = useState(false);
   const [shorthandInput, setShorthandInput] = useState('');
 
@@ -84,6 +99,8 @@ export default function CanvasRow(props: CanvasRowProps) {
   const blockMap = useMemo(() => new Map(blocks.map(b => [b.id, b])), [blocks]);
   const sortableIds = useMemo(() => row.blocks.map(inst => inst.id), [row.blocks]);
   const infoStyle = useMemo(() => ({ width: infoColumnWidth }), [infoColumnWidth]);
+  const blocksStyle = useMemo<React.CSSProperties>(() => ({ gap: `${blockGap}px` }), [blockGap]);
+  const rowStyle = useMemo<React.CSSProperties>(() => ({ marginBottom: `${rowGap}px` }), [rowGap]);
 
   function handleShorthand(e: React.KeyboardEvent) {
     if (e.key === 'Enter' && shorthandInput.trim()) {
@@ -103,7 +120,7 @@ export default function CanvasRow(props: CanvasRowProps) {
   }
 
   return (
-    <div ref={setNodeRef} className={`canvas-row ${isOver ? 'drop-target' : ''}`} onContextMenu={handleContextMenu}>
+    <div ref={setNodeRef} className={`canvas-row ${isOver ? 'drop-target' : ''}`} style={rowStyle} onContextMenu={handleContextMenu}>
       <div className="canvas-row-info" style={infoStyle}>
         <input
           className="canvas-pilot-name"
@@ -118,7 +135,7 @@ export default function CanvasRow(props: CanvasRowProps) {
           placeholder="Airframe"
         />
       </div>
-      <div className="canvas-row-blocks">
+      <div className="canvas-row-blocks" style={blocksStyle}>
         <SortableContext items={sortableIds} strategy={horizontalListSortingStrategy}>
           {row.blocks.map((inst, i) => {
             const template = blockMap.get(inst.templateId);
@@ -130,7 +147,9 @@ export default function CanvasRow(props: CanvasRowProps) {
                 blockIndex={i}
                 rowIndex={rowIndex}
                 template={template}
+                blockScale={blockScale}
                 onClickBlock={onClickBlock}
+                onRemove={onRemoveBlock}
               />
             );
           })}

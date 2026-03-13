@@ -3,7 +3,7 @@ import { useDraggable } from '@dnd-kit/core';
 import type { BlockTemplate } from '../../types';
 import { useClickOrDrag } from '../../hooks/useClickOrDrag';
 import { SvgBlock } from '../svg/SvgBlock';
-import { BLOCK } from '../svg/constants';
+import { getTemplateDimensions } from '../svg/layout';
 
 interface BlocksTabProps {
   blocks: BlockTemplate[];
@@ -12,6 +12,7 @@ interface BlocksTabProps {
 }
 
 const DraggableBlock = memo(function DraggableBlock({ block, onClick }: { block: BlockTemplate; onClick: () => void }) {
+  const dims = getTemplateDimensions(block);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `library-block-${block.id}`,
     data: { type: 'block', blockId: block.id },
@@ -29,7 +30,7 @@ const DraggableBlock = memo(function DraggableBlock({ block, onClick }: { block:
       onPointerDown={handlePointerDown}
       {...attributes}
     >
-      <svg width={60} height={60 * (BLOCK.height / BLOCK.width)} viewBox={`0 0 ${BLOCK.width} ${BLOCK.height}`}>
+      <svg width={60} height={60 * (dims.totalHeight / dims.width)} viewBox={`0 0 ${dims.width} ${dims.totalHeight}`}>
         <SvgBlock template={block} x={0} y={0} />
       </svg>
       <span className="library-block-label">{block.abbreviation}</span>

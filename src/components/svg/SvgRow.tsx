@@ -1,7 +1,7 @@
 import { useMemo, memo } from 'react';
 import type { TrackerRow, BlockTemplate, Curriculum, InfoColumnConfig } from '../../types'
-import { BLOCK, ROW } from './constants'
-import { getBlockHeight } from './layout'
+import { ROW } from './constants'
+import { getBlockHeight, getTemplateDimensions } from './layout'
 import { SvgBlock } from './SvgBlock'
 import { SvgInfoColumn } from './SvgInfoColumn'
 
@@ -13,6 +13,7 @@ interface SvgRowProps {
   x: number
   y: number
   scale?: number
+  blockGap?: number
 }
 
 export const SvgRow = memo(function SvgRow({
@@ -23,10 +24,10 @@ export const SvgRow = memo(function SvgRow({
   x,
   y,
   scale = 1,
+  blockGap,
 }: SvgRowProps) {
   const s = scale
-  const blockW = BLOCK.width * s
-  const gap = ROW.gap * s
+  const gap = (blockGap ?? ROW.gap) * s
   const pipeW = ROW.pipeWidth * s
   const rowH = getBlockHeight(s)
   const infoW = infoColumnConfig.width * s
@@ -88,6 +89,8 @@ export const SvgRow = memo(function SvgRow({
     section.blockIds.forEach((blockId, bIdx) => {
       const tmpl = blockMap.get(blockId)
       if (tmpl) {
+        const dims = getTemplateDimensions(tmpl)
+        const blockW = dims.width * s
         elements.push(
           <SvgBlock
             key={`block-${sIdx}-${bIdx}`}
@@ -97,8 +100,8 @@ export const SvgRow = memo(function SvgRow({
             scale={s}
           />,
         )
+        cursorX += blockW
       }
-      cursorX += blockW
       if (bIdx < section.blockIds.length - 1) {
         cursorX += gap
       }

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core';
 import type { DragStartEvent, DragEndEvent } from '@dnd-kit/core';
-import type { BlockTemplate, Curriculum, TrackerRow, BlockInstance } from '../../types';
+import type { BlockTemplate, Curriculum, TrackerRow, BlockInstance, LayoutConfig } from '../../types';
 import { useTrackerState } from '../../hooks/useTrackerState';
 import { useToast } from '../../hooks/useToast';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
@@ -17,7 +17,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { InputDialog } from '../ui/InputDialog';
 import { SvgTracker } from '../svg/SvgTracker';
 import { SvgBlock } from '../svg/SvgBlock';
-import { BLOCK } from '../svg/constants';
+import { getTemplateDimensions } from '../svg/layout';
 
 const BlockEditor = lazy(() => import('../editor/BlockEditor'));
 
@@ -151,7 +151,9 @@ export default function AppShell() {
       <div className="workspace">
         <TopBar
           trackerName={t.currentTracker?.name ?? 'No Tracker'}
+          layoutConfig={t.currentTracker?.layoutConfig}
           onRenameTracker={name => t.currentTracker && t.saveCurrentTracker({ ...t.currentTracker, name })}
+          onLayoutChange={(lc: LayoutConfig) => t.currentTracker && t.saveCurrentTracker({ ...t.currentTracker, layoutConfig: lc })}
           onPrint={() => window.print()}
           onMenuToggle={() => t.setMenuOpen(!t.menuOpen)}
         />
@@ -173,6 +175,7 @@ export default function AppShell() {
             blocks={t.blocks}
             curriculums={t.curriculums}
             infoColumnWidth={t.currentTracker?.infoColumnConfig.width ?? 120}
+            layoutConfig={t.currentTracker?.layoutConfig}
             onUpdateRow={t.updateRow}
             onAddRow={t.addEmptyRow}
             onClickBlock={templateId => t.setEditingBlockId(templateId)}
@@ -244,6 +247,7 @@ export default function AppShell() {
             tracker={t.currentTracker}
             blocks={t.blocks}
             curriculums={t.curriculums}
+            scale={t.currentTracker.layoutConfig?.blockScale}
           />
         </div>
       )}
@@ -252,9 +256,11 @@ export default function AppShell() {
       <DragOverlay dropAnimation={null}>
         {activeDragBlock ? (
           <div className="canvas-block drag-overlay">
-            <svg width={BLOCK.width} height={BLOCK.height} viewBox={`0 0 ${BLOCK.width} ${BLOCK.height}`}>
-              <SvgBlock template={activeDragBlock} x={0} y={0} />
-            </svg>
+            {(() => { const d = getTemplateDimensions(activeDragBlock); return (
+              <svg width={d.width} height={d.totalHeight} viewBox={`0 0 ${d.width} ${d.totalHeight}`}>
+                <SvgBlock template={activeDragBlock} x={0} y={0} />
+              </svg>
+            ); })()}
           </div>
         ) : null}
       </DragOverlay>

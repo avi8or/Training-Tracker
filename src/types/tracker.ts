@@ -27,10 +27,17 @@ export interface TrackerRow {
   blocks: BlockInstance[]
 }
 
+export interface LayoutConfig {
+  blockGap: number
+  rowGap: number
+  blockScale: number
+}
+
 export interface Tracker {
   id: string
   name: string
   createdDate: string
   infoColumnConfig: InfoColumnConfig
   rows: TrackerRow[]
+  layoutConfig?: LayoutConfig
 }
